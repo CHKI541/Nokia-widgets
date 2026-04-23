@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajdut Kosher</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            width: 240px;
+            height: 320px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .header {
+            background-color: #2d5016;
+            color: white;
+            padding: 8px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            border-bottom: 2px solid #1a3009;
+        }
+        
+        .search-area {
+            padding: 6px;
+            background-color: #e8e8e8;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        #searchInput {
+            width: 100%;
+            padding: 4px;
+            font-size: 11px;
+            border: 1px solid #999;
+            border-radius: 3px;
+        }
+        
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 6px;
+            font-size: 10px;
+            line-height: 1.4;
+        }
+        
+        .category {
+            background-color: #2d5016;
+            color: white;
+            padding: 6px;
+            margin-top: 8px;
+            margin-bottom: 4px;
+            font-weight: bold;
+            font-size: 11px;
+            border-radius: 2px;
+        }
+        
+        .product {
+            background-color: #fff;
+            padding: 6px;
+            margin-bottom: 4px;
+            border-left: 3px solid #2d5016;
+            border-radius: 2px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .product-name {
+            font-weight: bold;
+            font-size: 10px;
+            color: #2d5016;
+            margin-bottom: 2px;
+        }
+        
+        .product-brand {
+            font-size: 9px;
+            color: #666;
+            margin-bottom: 2px;
+        }
+        
+        .product-status {
+            font-size: 9px;
+            color: #fff;
+            background-color: #2d5016;
+            padding: 2px 4px;
+            border-radius: 2px;
+            display: inline-block;
+        }
+        
+        .no-results {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-size: 10px;
+        }
+        
+        .footer {
+            background-color: #e8e8e8;
+            padding: 4px;
+            text-align: center;
+            font-size: 9px;
+            color: #666;
+            border-top: 1px solid #ddd;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f5f5f5;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #2d5016;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">🥒 Ajdut Kosher</div>
+    
+    <div class="search-area">
+        <input type="text" id="searchInput" placeholder="Buscar producto...">
+    </div>
+    
+    <div class="content" id="content">
+        <div class="no-results">Cargando productos...</div>
+    </div>
+    
+    <div class="footer">Datos de Ajdut Kosher Israel</div>
+
+    <script>
+        // Base de datos simplificada de productos kosher
+        const products = {
+            'ACEITES': [
+                { name: 'Aceite de Oliva Extra Virgen', brand: 'Nucete', status: 'Mehadrin Parve' },
+                { name: 'Aceite de Oliva', brand: 'Morixe', status: 'Mehadrin Parve' },
+                { name: 'Aceite de Girasol', brand: 'La Mancera', status: 'Mehadrin Parve' },
+                { name: 'Aceite de Maní', brand: 'Mani King', status: 'Mehadrin Parve' },
+                { name: 'Aceite de Sésamo', brand: 'Nutrasem', status: 'Mehadrin Parve' },
+                { name: 'Aceite en Aerosol', brand: 'Zanoni', status: 'Mehadrin Parve' },
+                { name: 'Aceite Mazola', brand: 'Mazola', status: 'Mehadrin Parve' },
+                { name: 'Aceite Natura', brand: 'Natura', status: 'Mehadrin Parve' },
+            ],
+            'LÁCTEOS': [
+                { name: 'Leche Descremada', brand: 'La Serenísima', status: 'Mehadrin' },
+                { name: 'Queso Fresco', brand: 'Sancor', status: 'Mehadrin' },
+                { name: 'Yogur Natural', brand: 'Activia', status: 'Mehadrin' },
+                { name: 'Mantequilla', brand: 'La Serenísima', status: 'Mehadrin' },
+            ],
+            'CARNES': [
+                { name: 'Carne Vacuna', brand: 'Frigorífico Kosher', status: 'Shechita' },
+                { name: 'Pollo', brand: 'Frigorífico Kosher', status: 'Shechita' },
+                { name: 'Pavo', brand: 'Frigorífico Kosher', status: 'Shechita' },
+            ],
+            'HARINAS': [
+                { name: 'Harina de Trigo', brand: 'Bungue', status: 'Mehadrin' },
+                { name: 'Harina Integral', brand: 'Molino Cañuelas', status: 'Mehadrin' },
+                { name: 'Harina Sin TACC', brand: 'Dicomere', status: 'Mehadrin' },
+            ],
+            'BEBIDAS': [
+                { name: 'Vino Tinto', brand: 'Vino Kosher', status: 'Mehadrin' },
+                { name: 'Jugo de Naranja', brand: 'Citric', status: 'Parve' },
+                { name: 'Agua Mineral', brand: 'Villavicencio', status: 'Parve' },
+            ],
+            'DULCES': [
+                { name: 'Chocolate', brand: 'Chocolatería Kosher', status: 'Mehadrin' },
+                { name: 'Mermelada', brand: 'Grondona', status: 'Mehadrin' },
+                { name: 'Miel', brand: 'Apícola Kosher', status: 'Parve' },
+            ]
+        };
+        
+        const contentDiv = document.getElementById('content');
+        const searchInput = document.getElementById('searchInput');
+        
+        // Función para renderizar productos
+        function renderProducts(filter = '') {
+            contentDiv.innerHTML = '';
+            let found = false;
+            const lowerFilter = filter.toLowerCase();
+            
+            for (const [category, items] of Object.entries(products)) {
+                const filteredItems = items.filter(item => 
+                    item.name.toLowerCase().includes(lowerFilter) ||
+                    item.brand.toLowerCase().includes(lowerFilter)
+                );
+                
+                if (filteredItems.length > 0) {
+                    found = true;
+                    const categoryDiv = document.createElement('div');
+                    categoryDiv.className = 'category';
+                    categoryDiv.textContent = category;
+                    contentDiv.appendChild(categoryDiv);
+                    
+                    filteredItems.forEach(item => {
+                        const productDiv = document.createElement('div');
+                        productDiv.className = 'product';
+                        productDiv.innerHTML = `
+                            <div class="product-name">${item.name}</div>
+                            <div class="product-brand">Marca: ${item.brand}</div>
+                            <div class="product-status">${item.status}</div>
+                        `;
+                        contentDiv.appendChild(productDiv);
+                    });
+                }
+            }
+            
+            if (!found) {
+                contentDiv.innerHTML = '<div class="no-results">No se encontraron productos</div>';
+            }
+        }
+        
+        // Event listeners
+        searchInput.addEventListener('input', (e) => {
+            renderProducts(e.target.value);
+        });
+        
+        // Navegación con teclas
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp') {
+                contentDiv.scrollTop -= 20;
+            } else if (e.key === 'ArrowDown') {
+                contentDiv.scrollTop += 20;
+            }
+        });
+        
+        // Renderizar productos iniciales
+        renderProducts();
+    </script>
+</body>
+</html>
